@@ -98,7 +98,7 @@ The browser receives signed, scoped artifact URLs. Workers do not decide product
 
 `MODEL_PROVIDERS.md` owns the exact model registry, credentials, pricing evidence, privacy gates, and rollout order.
 
-- **VLM plan reader (implemented M1):** fixed `deepseek/deepseek-v4.1-flash-1017` through OpenRouter, server-side only, with structured JSON output and actual provider/cost logging. Rendered page images and a labeled normalized grid are sent; originals stay private.
+- **VLM plan reader (implemented M1):** fixed `deepseek/deepseek-v4.1-flash-1017` through OpenRouter, server-side only, with structured JSON output and actual provider/cost logging. Rendered page images and a labeled normalized grid are sent; originals stay private. The reader classifies each sheet and traces floor plans when present. When only exterior elevations or photographs are visible, it returns an explicitly low-confidence massing draft with exterior walls and visible openings instead of failing the import; interior rooms are not invented.
 - **Alternate VLM:** fixed `z-ai/glm-5.3-flash` with `provider.zdr: true` for benchmark comparison; `~z-ai/glm-flash-latest` is evaluation-only.
 - **Optional appearance enhancement:** `bytedance-seed/seedream-5-5` on non-sensitive evaluation inputs only until Seed’s unknown-retention exception is approved or replaced. The M1 **Make it look real** photo uses the live render as its single reference and never becomes the geometry authority.
 - **Self-hosted perception:** custom RF-DETR detection, SAM 3.1 independent proposal/mask refinement, PaddleOCR/PP-StructureV3 for dimensions/schedules, and OpenCV-first clean plates.

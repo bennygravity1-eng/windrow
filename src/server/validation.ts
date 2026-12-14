@@ -77,6 +77,7 @@ const importMetaSchema = z.object({
   roofStyle: z.enum(["gable", "flat", "none"]),
   notes: z.array(z.string().max(200)).max(20),
   createdAt: z.string().min(1).max(40),
+  sourceKind: z.enum(["floor-plan", "elevations", "photos", "mixed", "unreadable"]).optional(),
 });
 
 export const sceneRevisionSchema = z

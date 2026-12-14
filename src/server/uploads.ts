@@ -5,6 +5,7 @@ import { jsonParse, newId, nowIso } from "@/server/db";
 import { ApiError } from "@/server/http";
 import { getAuthorizedProject } from "@/server/projects";
 import { putObject } from "@/server/storage";
+import type { SceneImportSourceKind } from "@/lib/scene";
 
 export const MAX_FILES_PER_PROJECT = 20;
 export const MAX_PROJECT_BYTES = 100 * 1024 * 1024;
@@ -57,6 +58,8 @@ export interface PlanImportStats {
   slabs: number;
   confidence: number;
   scaleMmPerUnit: number;
+  /** Present on newer imports; older cached results omit it. */
+  sourceKind?: SceneImportSourceKind;
 }
 
 export interface UploadRow {

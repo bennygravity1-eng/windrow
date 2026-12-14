@@ -80,6 +80,7 @@ export interface PlanImportStats {
   slabs: number;
   confidence: number;
   scaleMmPerUnit: number;
+  sourceKind?: "floor-plan" | "elevations" | "photos" | "mixed" | "unreadable";
 }
 
 export interface PlanImportPage {

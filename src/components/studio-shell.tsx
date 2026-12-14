@@ -284,6 +284,9 @@ export function StudioShell({ initialStep = "design" }: { initialStep?: StudioSt
   const selectedWallIndex = selectedWall ? state.revision.walls.findIndex((wall) => wall.id === selectedWall.id) : -1;
   const estimate = estimateProject(state.revision, state.currency);
   const reviewCount = state.revision.openings.filter((opening) => opening.reviewStatus === "needs_review").length;
+  const estimatedDraft =
+    state.revision.importMeta?.sourceKind === "elevations" ||
+    state.revision.importMeta?.sourceKind === "photos";
 
   const goToStep = (next: StudioStep) => {
     setStep(next);
@@ -428,7 +431,10 @@ export function StudioShell({ initialStep = "design" }: { initialStep?: StudioSt
             <div className="review-banner" aria-live="polite" aria-atomic="true">
               <div>
                 <strong>{reviewCount ? `${reviewCount} ${reviewCount === 1 ? "size needs" : "sizes need"} checking` : "Everything is checked"}</strong>
-                <span>{reviewCount ? "Choose a window or door, then confirm its size on the right." : "You can change any size or style later."}</span>
+                <span>
+                  {reviewCount ? "Choose a window or door, then confirm its size on the right." : "You can change any size or style later."}
+                  {estimatedDraft ? " No floor plan was visible, so this footprint and opening layout is estimated from the exterior views. Check every wall and size." : ""}
+                </span>
               </div>
               {reviewCount > 0 ? (
                 <button

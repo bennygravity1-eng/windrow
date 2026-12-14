@@ -43,12 +43,17 @@ export async function readFloorPlan(input: {
     throw new ApiError(
       422,
       "ai_no_plan",
-      "The plan reader did not find a floor plan in this file. Try a page that shows the floor plan, or a clearer scan.",
+      "The plan reader could not find a floor plan or a usable exterior view in this file. Try a page that shows the floor plan, an elevation, or a clearer photo.",
     );
   }
 
   return {
-    read: { ...read, levels },
+    // A draft with walls cannot be "unreadable"; keep the source label truthful if the model contradicted itself.
+    read: {
+      ...read,
+      sourceKind: read.sourceKind === "unreadable" ? "mixed" : read.sourceKind,
+      levels,
+    },
     model: response.model,
     provider: response.provider,
     usage: response.usage,

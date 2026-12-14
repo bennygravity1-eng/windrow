@@ -296,8 +296,10 @@ export function UploadPanel({ onContinue }: UploadPanelProps) {
           <div>
             <strong>{ready.projectName} is ready to review.</strong>
             <span>
-              {ready.stats.levels} level{ready.stats.levels === 1 ? "" : "s"} · {ready.stats.walls} walls · {ready.stats.openings} window and door openings.
-              Sizes are an AI first draft, so check them before pricing.
+              {ready.stats.levels} level{ready.stats.levels === 1 ? "" : "s"} · {ready.stats.walls} walls · {ready.stats.openings} window and door openings.{" "}
+              {ready.stats.sourceKind === "elevations" || ready.stats.sourceKind === "photos"
+                ? "No floor plan was visible, so the footprint and openings are estimated from the exterior views. Check every size."
+                : "Sizes are an AI first draft, so check them before pricing."}
             </span>
           </div>
           <button type="button" className="button button--primary" onClick={onContinue}>

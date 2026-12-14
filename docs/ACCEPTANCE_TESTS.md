@@ -28,7 +28,7 @@ Acceptance requires objective evidence across functionality, physical geometry, 
 
 | Requirement | Acceptance coverage |
 |---|---|
-| FR-01 Projects/uploads | AT-UP-001–006 |
+| FR-01 Projects/uploads | AT-UP-001–008 |
 | FR-02 Quality/sorting | AT-SORT-001–005 |
 | FR-03 Detection/identity | AT-DET-001–006 |
 | FR-04 Measurements | AT-MEAS-001–006 |
@@ -59,6 +59,7 @@ Acceptance requires objective evidence across functionality, physical geometry, 
 - **AT-UP-005:** Rename, duplicate, archive, reopen, and delete a project; verify each operation’s scoped effect and revision history.
 - **AT-UP-006:** Start a photo project on a phone using file browse/camera where supported and show capture guidance before upload.
 - **AT-UP-007:** Upload a one-page plan PDF, a PNG/JPEG plan image, and a multi-page two-storey plan PDF through the real file input. Verify the app renders up to six pages automatically, shows uploading/reading/ready or failure states, creates one immutable `ai-import` revision marked `ai`/`needs_review`, and opens the draft in Review and Design with the correct levels, walls, and openings.
+- **AT-UP-008:** Upload an exterior-elevation-only sheet and an exterior photograph through the real file input. Verify the reader does not return a "no plan" failure, creates one `ai-import` revision with `sourceKind` `elevations` or `photos`, one level per visible storey, exterior walls and visible openings, low confidence, and explicit assumptions; verify Upload and Review state that the footprint and opening layout are estimated, and that no interior partitions are invented.
 
 ### AT-SORT — Quality and sorting
 

@@ -22,6 +22,7 @@ export interface BuiltPlanScene {
     slabs: number;
     confidence: number;
     scaleMmPerUnit: number;
+    sourceKind: PlanRead["sourceKind"];
   };
   warnings: string[];
 }
@@ -590,6 +591,12 @@ export function buildSceneFromPlanRead(input: {
   createdAt: string;
 }): BuiltPlanScene {
   const warnings: string[] = [];
+  if (input.read.sourceKind === "elevations" || input.read.sourceKind === "photos") {
+    const views = input.read.sourceKind === "elevations" ? "exterior elevations" : "exterior photographs";
+    warnings.push(
+      `No floor plan was visible; the footprint, walls, and openings are estimated from the ${views}. Check the footprint and every opening before pricing.`,
+    );
+  }
   const levels = [...input.read.levels].sort(
     (a, b) => a.elevationMm - b.elevationMm || a.page - b.page,
   );
@@ -676,7 +683,7 @@ export function buildSceneFromPlanRead(input: {
   if (allSlabs.length > 80) warnings.push("Only the first 80 floor, roof, and terrace areas were kept.");
 
   const suggestedProjectName = cleanProjectName(input.read.title, input.filename);
-  const notes = [...input.read.notes, ...warnings].slice(0, 20);
+  const notes = [...new Set([...input.read.notes, ...warnings])].slice(0, 20);
   const revision: SceneRevision = {
     id: input.revisionId,
     parentId: input.parentId,
@@ -697,6 +704,7 @@ export function buildSceneFromPlanRead(input: {
       roofStyle,
       notes,
       createdAt: input.createdAt,
+      sourceKind: input.read.sourceKind,
     },
   };
 
@@ -726,6 +734,7 @@ export function buildSceneFromPlanRead(input: {
       slabs: revision.slabs?.length ?? 0,
       confidence: revision.importMeta?.confidence ?? 0,
       scaleMmPerUnit: Math.round((reportScale || 25) * 10) / 10,
+      sourceKind: input.read.sourceKind,
     },
     warnings,
   };

@@ -31,14 +31,45 @@ function rectangle(
   };
 }
 
-function read(levels: PlanLevelRead[], roofStyle: PlanRead["roofStyle"] = "gable"): PlanRead {
+function read(
+  levels: PlanLevelRead[],
+  roofStyle: PlanRead["roofStyle"] = "gable",
+  sourceKind: PlanRead["sourceKind"] = "floor-plan",
+): PlanRead {
   return {
     title: "Test House",
     summary: "A test plan.",
+    sourceKind,
     roofStyle,
     levels,
     confidence: 0.6,
     notes: ["Read from a test fixture."],
+  };
+}
+
+function footprint(
+  name: string,
+  page: number,
+  elevationMm: number,
+  openings: PlanLevelRead["openings"] = [],
+): PlanLevelRead {
+  return {
+    name,
+    page,
+    elevationMm,
+    wallHeightMm: 2_800,
+    walls: [
+      { startX: 0, startY: 0, endX: 1_000, endY: 0, thicknessMm: 240, exterior: true },
+      { startX: 1_000, startY: 0, endX: 1_000, endY: 600, thicknessMm: 240, exterior: true },
+      { startX: 1_000, startY: 600, endX: 0, endY: 600, thicknessMm: 240, exterior: true },
+      { startX: 0, startY: 600, endX: 0, endY: 0, thicknessMm: 240, exterior: true },
+    ],
+    openings,
+    outdoor: [],
+    overallWidthMm: 18_000,
+    overallDepthMm: 10_800,
+    mmPerPixel: 0,
+    confidence: 0.25,
   };
 }
 
@@ -136,5 +167,61 @@ describe("plan scene compilation", () => {
     expect(built.stats.scaleMmPerUnit).toBe(20);
     expect(built.warnings.join(" ")).toContain("typical house scale");
     expect(built.revision.importMeta?.notes.join(" ")).toContain("typical house scale");
+  });
+
+  it("compiles an honest two-storey draft from exterior elevations", () => {
+    const built = buildSceneFromPlanRead({
+      ...baseInput,
+      read: read(
+        [
+          footprint("Ground floor", 1, 0, [
+            {
+              kind: "sliding-door",
+              type: "patio",
+              centerX: 300,
+              centerY: 600,
+              widthMm: 2_400,
+              heightMm: 2_100,
+              sillHeightMm: 0,
+              label: "South elevation patio door",
+            },
+            {
+              kind: "window",
+              type: "slider",
+              centerX: 1_000,
+              centerY: 300,
+              widthMm: 1_200,
+              heightMm: 1_500,
+              sillHeightMm: 900,
+              label: "East elevation window",
+            },
+          ]),
+          footprint("Upper floor", 1, 3_000, [
+            {
+              kind: "window",
+              type: "slider",
+              centerX: 500,
+              centerY: 600,
+              widthMm: 1_200,
+              heightMm: 1_500,
+              sillHeightMm: 900,
+              label: "South elevation upper window",
+            },
+          ]),
+        ],
+        "gable",
+        "elevations",
+      ),
+    });
+
+    expect(built.stats.levels).toBe(2);
+    expect(built.stats.sourceKind).toBe("elevations");
+    expect(built.revision.importMeta?.sourceKind).toBe("elevations");
+    expect(built.revision.walls).toHaveLength(8);
+    expect(built.revision.openings).toHaveLength(3);
+    expect(built.revision.openings.every((opening) => opening.measurementSource === "ai")).toBe(true);
+    expect(built.revision.openings.every((opening) => opening.reviewStatus === "needs_review")).toBe(true);
+    expect(built.warnings.join(" ")).toContain("No floor plan was visible");
+    expect(built.revision.importMeta?.notes.join(" ")).toContain("estimated from the exterior elevations");
   });
 });

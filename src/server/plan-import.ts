@@ -121,7 +121,7 @@ function prepareJob(
       timestamp,
       timestamp,
     );
-    addJobEvent(db, jobId, "reading", "Reading the uploaded floor plan pages.", timestamp);
+    addJobEvent(db, jobId, "reading", "Reading the uploaded drawing pages.", timestamp);
     return { jobId, cached: null };
   });
 }
@@ -144,7 +144,15 @@ function finishJob(db: Db, jobId: string, result: PlanImportResult, createdAt: s
   db.prepare(
     `UPDATE jobs SET status = 'succeeded', result_json = ?, error = NULL, finished_at = ? WHERE id = ?`,
   ).run(JSON.stringify(result), createdAt, jobId);
-  addJobEvent(db, jobId, "read", "Floor plan walls and openings were read.", createdAt);
+  addJobEvent(
+    db,
+    jobId,
+    "read",
+    result.stats.sourceKind === "elevations" || result.stats.sourceKind === "photos"
+      ? "No floor plan was visible; exterior walls and openings were estimated."
+      : "Floor plan walls and openings were read.",
+    createdAt,
+  );
   addJobEvent(
     db,
     jobId,

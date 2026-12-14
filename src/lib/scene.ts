@@ -68,6 +68,8 @@ export interface Opening {
   reviewStatus: ReviewStatus;
 }
 
+export type SceneImportSourceKind = "floor-plan" | "elevations" | "photos" | "mixed" | "unreadable";
+
 export interface SceneImportMeta {
   source: "ai";
   model: string;
@@ -79,6 +81,8 @@ export interface SceneImportMeta {
   roofStyle: RoofStyle;
   notes: string[];
   createdAt: string;
+  /** What the reader actually saw in the uploaded pages. Older revisions omit it. */
+  sourceKind?: SceneImportSourceKind;
 }
 
 export interface SceneRevision {
